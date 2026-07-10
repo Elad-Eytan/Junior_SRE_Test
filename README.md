@@ -15,15 +15,12 @@ The following tools must be installed:
 - Docker Desktop (including Docker Compose)
 - Git
 
-<<<<<<< HEAD
 ## Getting Started
-=======
 ### Step 1: Clone the Repository
 ```bash
 git clone https://github.com/Elad-Eytan/Junior_SRE_Test.git
 cd "Junior SRE Test"
 ```
->>>>>>> e002d5d3f3229d72e12e531c7cd1e94422a27aa5
 
 The application environment is fully containerized.
 
