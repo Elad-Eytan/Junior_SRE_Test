@@ -16,7 +16,7 @@ The entire environment is containerized and can be launched using a single comma
 
 ### Step 1: Clone the Repository
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone https://github.com/Elad-Eytan/Junior_SRE_Test.git
 cd "Junior SRE Test"
 ```
 
