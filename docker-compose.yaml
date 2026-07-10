@@ -14,7 +14,6 @@ services:
     networks:
       - auth-network
 
-  # 2. Apache Kafka Broker
   zookeeper:
     image: confluentinc/cp-zookeeper:7.3.0
     environment:
