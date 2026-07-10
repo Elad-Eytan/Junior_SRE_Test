@@ -1,0 +1,83 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: auth_db
+    command: --server-id=1 --log-bin=mysql-bin --binlog-format=row --binlog-row-image=full
+    volumes:
+      - ./mysql-init:/docker-entrypoint-initdb.d 
+    networks:
+      - auth-network
+
+  # 2. Apache Kafka Broker
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.3.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+    networks:
+      - auth-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.3.0
+    container_name: kafka-broker
+    ports:
+      - "9092:9092"
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - auth-network
+
+  debezium:
+    image: debezium/connect:2.4
+    container_name: debezium-connector
+    ports:
+      - "8083:8083"
+    depends_on:
+      - kafka
+      - mysql
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: 1
+      CONFIG_STORAGE_TOPIC: my_connect_configs
+      OFFSET_STORAGE_TOPIC: my_connect_offsets
+      STATUS_STORAGE_TOPIC: my_connect_statuses
+    networks:
+      - auth-network
+
+  # 4. Backend Service (Node.js)
+  backend:
+    build: ./Backend
+    container_name: node-backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mysql
+    networks:
+      - auth-network
+
+  # 5. Frontend Service (React)
+  frontend:
+    build: ./frontend/client
+    container_name: react-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    networks:
+      - auth-network
+
+networks:
+  auth-network:
+    driver: bridge
