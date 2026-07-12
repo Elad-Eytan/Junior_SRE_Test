@@ -66,7 +66,7 @@ services:
 
   # 5. Frontend Service (React)
   frontend:
-    build: ./frontend/client
+    build: ./Frontend/client
     container_name: react-frontend
     ports:
       - "3000:3000"
